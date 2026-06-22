@@ -226,6 +226,28 @@ export default function App() {
     }
   };
 
+  const handleResetPasswordRequest = async (email: string) => {
+    if (HAS_SUPABASE) {
+      const { error } = await supabase!.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}`,
+      });
+      if (error) throw error;
+      addLogEntry(`Dispatched recovery password link to ${email}`, 'success', 'auth');
+    } else {
+      addLogEntry(`Simulated password recovery dispatch to ${email}`, 'success', 'auth');
+    }
+  };
+
+  const handleUpdatePassword = async (newPass: string) => {
+    if (HAS_SUPABASE) {
+      const { error } = await supabase!.auth.updateUser({ password: newPass });
+      if (error) throw error;
+      addLogEntry("Password updated and saved successfully via live endpoint", "success", "auth");
+    } else {
+      addLogEntry("Simulated localized update of user credentials password.", "success", "auth");
+    }
+  };
+
   // Chat posting hooks
   const handleSendMessage = async (room: string, content: string) => {
     if (!userEmail) return;
@@ -425,6 +447,8 @@ export default function App() {
               onLogin={handleLogin}
               onSignup={handleSignup}
               onLogout={handleLogout}
+              onResetPasswordRequest={handleResetPasswordRequest}
+              onUpdatePassword={handleUpdatePassword}
               addLog={addLogEntry}
             />
           </div>
